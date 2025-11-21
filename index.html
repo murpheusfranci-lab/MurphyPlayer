@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Murphy Music Player</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    body {
+    background: #000;
+    background-image: url('your-image.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: 'Press Start 2P', cursive;
+    color: #fff;
+  }
+
+    .player {
+      position: relative;
+      width: 320px;
+      height: 520px;
+      background: #222;
+       background-image: url('your-image.jpg');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      border-radius: 30px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+    
+    .bg-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: -1;
+  }
+
+    .menu-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    .menu-btn {
+      font-size: 18px;
+      cursor: pointer;
+      color: #fff;
+      background: none;
+      border: none;
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    .screen {
+      position: relative;
+      width: 260px;
+      height: 100px;
+      background: rgba(0,0,0,0.8);
+      border-radius: 12px;
+      padding: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px; /* bigger icons */
+    }
+
+    .bars {
+      display: flex;
+      gap: 2px;
+      margin-left: 6px;
+    }
+
+    .bar {
+      width: 4px;
+      height: 8px;
+      background: #00ff99;
+      animation: bounce 0.6s infinite alternate;
+    }
+    .bar:nth-child(2) { animation-delay: 0.2s; }
+    .bar:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      from { height: 4px; }
+      to   { height: 16px; }
+    }
+
+.scroll-text {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.scroll-text span {
+  display: inline-block;
+  min-width: 100%;           /* ensures short text fills the screen */
+  padding-left: 100%;        /* starts off-screen */
+  animation: marquee 18s linear infinite;
+}
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+    .wheel {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .wheel button {
+      position: absolute;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    .top    { top: 10px; left: 50%; transform: translateX(-50%); }
+    .left   { left: 10px; top: 50%; transform: translateY(-50%); }
+    .right  { right: 10px; top: 50%; transform: translateY(-50%); }
+    .bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
+
+    .center-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: transparent;
+      color: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      position: absolute;
+      z-index: 2;
+      cursor: pointer;
+      font-family: 'Press Start 2P', cursive;
+    }
+    .center-btn:hover { box-shadow: 0 0 10px #00ff99; }
+
+    .upload-panel {
+      margin-top: 20px;
+      text-align: center;
+      color: #fff;
+      font-size: 10px;
+      font-family: 'Press Start 2P', cursive;
+    }
+    .upload-panel.hidden { display: none; }
+    .upload-panel input { margin: 6px 0; }
+    
+    
+  </style>
+</head>
+<script src="Song.js"></script>
+<body>
+  <div class="player" id="player">
+    <img src="your-image.jpg" class="bg-image" alt="Background">
+    <div class="menu-bar">
+      <button class="menu-btn" onclick="uploadPanel.classList.toggle('hidden')">≡</button>
+    </div>
+
+    <div class="screen">
+      <div class="icons">
+        <span id="statusIcon">▷</span>
+        <span id="loopIcon"></span>
+        <div class="bars">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+      <div class="scroll-text" id="scrollText">
+        <span id="scrollInner">NO SONG PLAYING</span>
+      </div>
+    </div>
+
+    <div class="wheel">
+      <button class="top" onclick="showPlaylist()">☰</button>
+      <button class="left" onclick="prev()">⏮</button>
+      <button class="right" onclick="next()">⏭</button>
+      <button class="bottom" onclick="toggleLoop()">↻</button>
+      <div class="center-btn" onclick="togglePlay()">⏯</div>
+    </div>
+
+    <div class="upload-panel hidden" id="uploadPanel">
+      <p style="margin: 4px 0;">Background Design</p>
+      <input type="file" accept="image/*" onchange="setBackground(event)">
+      <p style="margin: 4px 0;">Songs MP3</p>
+      <input type="file" accept="audio/mpeg" onchange="addSong(event)">
+    </div>
+    
+    <ul id="playlist"></ul>
+  </div>
+
+  <script>
+    const player = document.getElementById('player');
+    const scrollText = document.getElementById('scrollText');
+    const scrollInner = document.getElementById('scrollInner');
+    const uploadPanel = document.getElementById('uploadPanel');
+
+    let songs = [];
+    let current = 0;
+    let loop = false;
+
+    window.onload = () => {
+  const savedBg = localStorage.getItem('playerBackground');
+  if (savedBg) player.style.backgroundImage = `url('${savedBg}')`;
+
+  // Always load from server, ignore localStorage playlist
+  loadServerSongs();
+};
+    function loadServerSongs() {
+      console.log("Server returned list:", list);
+console.log("Built playlist:", songs);
+  fetch("http://192.168.1.93:3000/songs")
+    .then(res => res.json())
+    .then(list => {
+      songs = list.map(name => ({
+        name: name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").trim(),
+        url: `http://192.168.1.93:3000/music/${encodeURIComponent(name)}`
+      }));
+      current = 0;
+      play();
+    })
+    .catch(err => {
+      scrollInner.textContent = "SERVER SONGS FAILED";
+      restartMarquee();
+      console.warn("Server song load error:", err);
+    });
+  }
+  
+    function setBackground(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const base64 = evt.target.result;
+        player.style.backgroundImage = `url('${base64}')`;
+        localStorage.setItem('playerBackground', base64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addSong(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      let cleanName = file.name
+        .replace(/\.[^/.]+$/, "")
+        .replace(/_/g, " ")
+        .replace(/klickaud/gi, "")
+        .trim();
+
+      const exists = songs.some(s =>
+        s.name.toLowerCase() === cleanName.toLowerCase()
+      );
+      if (exists) {
+        e.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const base64 = evt.target.result;
+        songs.push({ name: cleanName, url: base64 });
+        localStorage.setItem('playlist', JSON.stringify(songs));
+
+        if (songs.length === 1) {
+          current = 0;
+          play();
+        } else {
+          scrollInner.textContent = `ADDED: ${cleanName.toUpperCase()}`;
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function play() {
+  if (!songs.length) {
+    scrollInner.textContent = 'NO SONG PLAYING';
+    restartMarquee();
+    updateIcons();
+    return;
+  }
+
+  const song = songs[current];
+  audio.src = song.url;
+
+  audio.play().then(() => {
+    scrollInner.textContent = `🎵 ${song.name.toUpperCase()} 🎵`;
+    restartMarquee();
+    updateIcons();
+  }).catch(err => {
+    // If autoplay is blocked, show paused state but keep title visible
+    scrollInner.textContent = `PAUSED: ${song.name.toUpperCase()}`;
+    restartMarquee();
+    updateIcons();
+    console.warn('Playback blocked:', err);
+  });
+}
+
+// Restart marquee cleanly so it fully crosses the screen each time
+function restartMarquee() {
+  // Remove animation to reset
+  scrollInner.style.animation = 'none';
+  // Force reflow so the browser acknowledges the removal
+  void scrollInner.offsetWidth;
+  // Re-apply animation
+  scrollInner.style.animation = 'marquee 18s linear infinite';
+}
+
+function togglePlay() {
+  if (!songs.length) {
+    scrollInner.textContent = 'NO SONG PLAYING';
+    restartMarquee();
+    updateIcons();
+    return;
+  }
+
+  if (audio.paused) {
+    audio.play().then(() => {
+      scrollInner.textContent = `🎵 ${songs[current].name.toUpperCase()} 🎵`;
+      restartMarquee();
+      updateIcons();
+    }).catch(err => {
+      console.warn('Playback blocked:', err);
+    });
+  } else {
+    audio.pause();
+    scrollInner.textContent = `⏸ PAUSED: ${songs[current].name.toUpperCase()}`;
+    restartMarquee();
+    updateIcons();
+  }
+}
+
+function prev() {
+  if (!songs.length) return;
+  current = (current - 1 + songs.length) % songs.length;
+  play();
+}
+
+function next() {
+  if (!songs.length) return;
+
+  if (current < songs.length - 1) {
+    current++;
+  } else if (loop) {
+    current = 0; // wrap to first song if loop is on
+  } else {
+    return; // stay at last song if loop is off
+  }
+
+  play(); // call your existing play() function
+}
+
+function toggleLoop() {
+  loop = !loop;
+  // Optional: visual feedback on loop button
+  const loopBtn = document.querySelector('.bottom');
+  if (loopBtn) loopBtn.style.boxShadow = loop ? '0 0 10px #00ff99' : 'none';
+
+  // Update marquee status briefly
+  if (songs.length) {
+    const name = songs[current].name.toUpperCase();
+    scrollInner.textContent = loop ? `🔁 LOOPING: ${name}` : `LOOP OFF: ${name}`;
+    restartMarquee();
+  }
+  updateIcons();
+}
+
+function showPlaylist() {
+  // If you already have a playlist UI, keep using it.
+  // Here we simply toggle the upload panel as a placeholder.
+  uploadPanel.classList.toggle('hidden');
+}
+
+function updateIcons() {
+  const statusIcon = document.getElementById('statusIcon');
+  const loopIcon = document.getElementById('loopIcon');
+  if (statusIcon) statusIcon.textContent = audio.paused ? '⏸' : '▶️';
+  if (loopIcon) loopIcon.textContent = loop ? '🔁' : '';
+}
+
+// Ensure looping restarts correctly or advances
+audio.addEventListener('ended', () => {
+  if (!songs.length) return;
+
+  if (loop) {
+    // Restart the same track smoothly
+    audio.currentTime = 0;
+    audio.play().then(() => {
+      // Keep the current title and restart marquee
+      restartMarquee();
+      updateIcons();
+    }).catch(err => {
+      console.warn('Loop playback blocked:', err);
+    });
+  } else {
+    // Move to next track
+    current = (current + 1) % songs.length;
+    play();
+  }
+});
+
+// Optional: keep marquee alive if metadata loads later
+audio.addEventListener('loadedmetadata', () => {
+  if (songs.length) restartMarquee();
+});
+
+function loadServerSongs() {
+  fetch("http://192.168.1.93:3000/songs") // use your actual IP
+    .then(res => res.json())
+    .then(list => {
+      songs = list.map(name => ({
+        name: name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").trim(),
+        url: `http://192.168.1.93:3000/music/${encodeURIComponent(name)}`
+      }));
+
+      // ✅ Save the full playlist into localStorage
+      localStorage.setItem('playlist', JSON.stringify(songs));
+
+      console.log("Final playlist:", songs);
+      if (songs.length) {
+        current = 0;
+        play();
+      }
+    })
+    .catch(err => console.error("Server song load error:", err));
+  }
+  
+   window.onload = () => {
+  const savedBg = localStorage.getItem('playerBackground');
+  if (savedBg) player.style.backgroundImage = `url('${savedBg}')`;
+
+  const savedPlaylist = localStorage.getItem('playlist');
+  if (savedPlaylist) {
+    songs = JSON.parse(savedPlaylist);
+    console.log("Loaded saved playlist:", songs);
+    current = 0;
+    play();
+  } else {
+    loadServerSongs(); // first time, fetch from server
+  }
+};
+songs = list.map(name => ({
+  name: name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").trim(),
+  url: `http://192.168.1.93:3000/music/${encodeURIComponent(name)}`
+}));
+console.log("Loaded songs:", songs); // ← check what’s inside
+
+</script>
+<script>
+const songName = document.getElementById("songName");
+let songs = [];
+let current = 0;
+
+function play() {
+  if (!songs.length) {
+    songName.textContent = "NO SONG PLAYING";
+    return;
+  }
+  audio.src = songs[current].url;
+  songName.textContent = songs[current].name;
+  audio.load();
+  audio.play().catch(err => console.error("Playback error:", err));
+}
+
+function loadServerSongs() {
+  fetch("http://192.168.1.93:3000/songs") // 👈 replace with your actual IP
+    .then(res => res.json())
+    .then(list => {
+      songs = list.map(name => ({
+        name: name.replace(/\.[^/.]+$/, "").replace(/_/g, " ").trim(),
+        url: `http://192.168.1.93:3000/music/${encodeURIComponent(name)}`
+      }));
+
+      // ✅ Save ALL songs into localStorage
+      localStorage.setItem('playlist', JSON.stringify(songs));
+
+      console.log("Final playlist:", songs);
+      if (songs.length) {
+        current = 0;
+        play();
+      }
+    })
+    .catch(err => console.error("Server song load error:", err));
+}
+
+window.onload = () => {
+  const savedBg = localStorage.getItem('playerBackground');
+  if (savedBg) player.style.backgroundImage = `url('${savedBg}')`;
+
+  const savedPlaylist = localStorage.getItem('playlist');
+  if (savedPlaylist) {
+    songs = JSON.parse(savedPlaylist);
+    console.log("Loaded saved playlist:", songs);
+    current = 0;
+    play();
+  } else {
+    loadServerSongs(); // first time → fetch from server
+  }
+};
+
+  // ✅ Restore playlist if saved
+  const savedPlaylist = localStorage.getItem('playlist');
+  if (savedPlaylist) {
+    songs = JSON.parse(savedPlaylist);
+    console.log("Loaded saved playlist:", songs);
+    current = 0;
+    play();
+  } else {
+    // First time → load from server
+    loadServerSongs();
+  }
+};
+</script>
+</head>
+</html>
