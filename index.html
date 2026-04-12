@@ -327,7 +327,6 @@ console.log("Built playlist:", songs);
     restartMarquee();
     updateIcons();
   }).catch(err => {
-    // If autoplay is blocked, show paused state but keep title visible
     scrollInner.textContent = `PAUSED: ${song.name.toUpperCase()}`;
     restartMarquee();
     updateIcons();
