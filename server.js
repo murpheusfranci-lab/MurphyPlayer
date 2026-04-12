@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');;
 
-const musicFolder = './music'; // Put your songs in this folder
+const musicFolder = './music'; 
 
 const server = http.createServer((req, res) => {
   if (req.url === '/songs') {
